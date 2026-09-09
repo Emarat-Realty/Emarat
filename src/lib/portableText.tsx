@@ -21,6 +21,24 @@ export interface PortableTextBlock {
 }
 
 /**
+ * Sanity asset refs/URLs encode their pixel size, e.g.
+ * "image-<hash>-72x72-png" or ".../<hash>-72x72.png". Parse it so a small
+ * inline icon (like a bullet checkmark) isn't blown up to a full-width
+ * 16:9 hero image — there's no separate "icon" block type, editors just
+ * drop a small image into the body.
+ */
+function getImageDimensions(ref: string): { width: number; height: number } | null {
+  const match = ref.match(/-(\d+)x(\d+)-|-(\d+)x(\d+)\./);
+  if (!match) return null;
+  const width = Number(match[1] ?? match[3]);
+  const height = Number(match[2] ?? match[4]);
+  if (!width || !height) return null;
+  return { width, height };
+}
+
+const INLINE_ICON_MAX_DIMENSION = 160;
+
+/**
  * Flatten Portable Text (or a plain string) to a plain string. Used for the
  * animated display headings (SplitReveal), which split text word-by-word and
  * therefore need a string, not formatted nodes.
@@ -140,6 +158,27 @@ export function renderPortableText(
         imgSrc = null;
       }
       if (!imgSrc) return;
+
+      const dims = getImageDimensions(block.asset?._ref ?? imgSrc);
+      const isSmallIcon =
+        !!dims &&
+        dims.width <= INLINE_ICON_MAX_DIMENSION &&
+        dims.height <= INLINE_ICON_MAX_DIMENSION;
+
+      if (isSmallIcon && dims) {
+        nodes.push(
+          <Image
+            key={`img-${blockIndex}`}
+            src={imgSrc}
+            alt=""
+            width={dims.width}
+            height={dims.height}
+            className="my-2 inline-block h-6 w-6 align-middle"
+          />
+        );
+        return;
+      }
+
       nodes.push(
         <div
           key={`img-${blockIndex}`}
