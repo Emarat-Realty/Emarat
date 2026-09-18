@@ -9,6 +9,7 @@ import SplitReveal from "@/components/motion/SplitReveal";
 import Parallax from "@/components/motion/Parallax";
 import CircleButton from "@/components/CircleButton";
 import UpcomingProjectInterestForm from "@/components/project/UpcomingProjectInterestForm";
+import BrochureDownloadForm from "@/components/project/BrochureDownloadForm";
 import { sanityFetch } from "@/sanity/lib/live";
 import { UPCOMING_PROJECTS_PAGE_QUERY } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/sanity/lib/page";
@@ -23,7 +24,7 @@ export const dynamic = 'force-dynamic';
 // ---------------------------------------------------------------------------
 type Highlight = { label: string; desc: string };
 type LocationFact = { label: string; value: string };
-type Enrichment = { highlights: Highlight[]; locationFacts: LocationFact[]; whyHeading: string; whyText: string; gallery?: string[] };
+type Enrichment = { highlights: Highlight[]; locationFacts: LocationFact[]; whyHeading: string; whyText: string; gallery?: string[]; brochureUrl?: string };
 
 const ENRICHMENT: Record<string, Enrichment> = {
   bhimtal: {
@@ -62,6 +63,7 @@ const ENRICHMENT: Record<string, Enrichment> = {
     ],
     whyHeading: "Why Lansdowne?",
     whyText: "Lansdowne is one of Uttarakhand's best-kept secrets — a quiet hill town with old-world charm, dense deodar forests, and wide Himalayan views. As mountain living gains momentum and Delhi buyers look for peace away from the city, early ownership here represents rare value in a place that has stayed largely untouched. With only 70 residences across 30 acres, this will remain exactly that.",
+    brochureUrl: "/brochures/lansdowne-brochure.pdf",
   },
   goa: {
     highlights: [
@@ -258,6 +260,9 @@ export default async function UpcomingProjectDetailPage({
             )}
             <Reveal as="div" delay={0.45} className="mt-10 flex flex-wrap items-center gap-4">
               <CircleButton href="#interest" variant="filled">Stay Updated</CircleButton>
+              {enrichment.brochureUrl && (
+                <BrochureDownloadForm projectTitle={project.title} brochureUrl={enrichment.brochureUrl} />
+              )}
             </Reveal>
           </div>
           </div>
@@ -291,6 +296,12 @@ export default async function UpcomingProjectDetailPage({
               <div className="mt-8 space-y-6">
                 <ProjectBody body={project.body} />
               </div>
+
+              {enrichment.brochureUrl && (
+                <Reveal delay={0.2} className="mt-8">
+                  <BrochureDownloadForm projectTitle={project.title} brochureUrl={enrichment.brochureUrl} />
+                </Reveal>
+              )}
 
             </div>
 
@@ -356,8 +367,11 @@ export default async function UpcomingProjectDetailPage({
               <Reveal as="p" delay={0.15} className="text-base leading-relaxed text-[color:var(--muted)] lg:text-lg">
                 {enrichment.whyText}
               </Reveal>
-              <Reveal delay={0.25} className="mt-10">
+              <Reveal delay={0.25} className="mt-10 flex flex-wrap items-center gap-4">
                 <CircleButton href="#interest" variant="outline" size="sm">Stay Updated</CircleButton>
+                {enrichment.brochureUrl && (
+                  <BrochureDownloadForm projectTitle={project.title} brochureUrl={enrichment.brochureUrl} />
+                )}
               </Reveal>
             </div>
           </div>

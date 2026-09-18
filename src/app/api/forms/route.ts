@@ -13,6 +13,7 @@ const FORM_TITLES: Record<string, string> = {
   "home-callback": "New homepage callback request",
   "upcoming-project-interest": "New upcoming project interest",
   "newsletter-signup": "New newsletter signup",
+  "brochure-download": "New brochure download request",
 };
 
 export async function POST(req: NextRequest) {
