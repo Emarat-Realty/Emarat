@@ -140,7 +140,7 @@ export default async function SiteFooter({ footerImage }: { footerImage?: string
   const copyright =
     f?.copyright?.trim() ||
     `© ${year} Emarat Realty. All rights reserved.`;
-  const legalNote = f?.legalNote?.trim() || "RERA registered · Gurugram, Haryana";
+  const legalNote = f?.legalNote?.trim() || "";
   const contactHeading = f?.contactHeading?.trim() || "Get in Touch";
 
   return (

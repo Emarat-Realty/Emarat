@@ -106,7 +106,7 @@ const docs: Array<{ _id: string; _type: string; fields: Record<string, unknown> 
         contactHeading: "Get in Touch",
         officeHours: "Mon Fri · 9am – 6pm",
         copyright: "© 2026 Emarat Realty. All rights reserved.",
-        legalNote: "RERA registered · Gurugram, Haryana",
+        legalNote: "",
       },
     },
   },
