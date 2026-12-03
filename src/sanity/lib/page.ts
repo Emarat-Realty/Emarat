@@ -81,10 +81,11 @@ export function pickArr<T>(v: T[] | null | undefined, fb: T[]): T[] {
 const DEFAULT_OG_IMAGE = "/og-image.jpg";
 
 /* Build Next.js Metadata from Sanity SEO, falling back to provided defaults.
-   Share image resolution: page seo.ogImage → siteSettings.ogImage → static file. */
+   Share image resolution: page seo.ogImage → siteSettings.ogImage → static file.
+   `path` (e.g. "/projects") sets the page's canonical URL and og:url. */
 export async function buildMetadata(
   seo: SeoData | undefined,
-  fallback: { title: string; description: string }
+  fallback: { title: string; description: string; path?: string }
 ): Promise<Metadata> {
   const title = seo?.metaTitle?.trim() || fallback.title;
   const description = seo?.metaDescription?.trim() || fallback.description;
@@ -98,10 +99,12 @@ export async function buildMetadata(
     }
   }
   const images = [{ url: ogImage ?? DEFAULT_OG_IMAGE, width: 1200, height: 630 }];
+  const url = fallback.path;
   return {
     title,
     description,
-    openGraph: { title, description, type: "website", images },
+    ...(url ? { alternates: { canonical: url } } : {}),
+    openGraph: { title, description, type: "website", images, ...(url ? { url } : {}) },
     twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }

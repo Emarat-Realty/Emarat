@@ -10,6 +10,8 @@ import ScrollRail from "@/components/ScrollRail";
 import BrochureButton from "@/components/BrochureButton";
 import { SanityLive, sanityFetch } from "@/sanity/lib/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
+import JsonLd from "@/components/JsonLd";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 // Body text — Montserrat. Drives --font-sans-pri.
 const montserrat = Montserrat({
@@ -57,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL("https://www.emaratrealty.com"),
     title,
     description,
-    openGraph: { siteName: "Emarat Realty", type: "website", title, description, images },
+    openGraph: { siteName: "Emarat Realty", type: "website", locale: "en_IN", title, description, images },
     twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }
@@ -89,6 +91,7 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
 
         {/* Google tag (gtag.js) */}
         <Script

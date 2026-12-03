@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
+import { PROJECT_URL_SLUGS } from "./src/lib/projectUrls";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -43,6 +44,12 @@ const nextConfig: NextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // Short project URLs → descriptive ones (keep in sync with src/lib/projectUrls.ts).
+      ...Object.entries(PROJECT_URL_SLUGS).map(([key, pretty]) => ({
+        source: `/projects/${key}`,
+        destination: `/projects/${pretty}`,
+        permanent: true,
+      })),
     ];
   },
   images: {

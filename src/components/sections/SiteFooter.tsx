@@ -4,6 +4,7 @@ import Link from "next/link";
 import logo from "@/images/logo.png";
 import { sanityFetch } from "@/sanity/lib/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
+import { projectPath } from "@/lib/projectUrls";
 
 type FooterLink = { label: string; href: string };
 type FooterColumn = { heading: string; links: FooterLink[] };
@@ -45,10 +46,10 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
   {
     heading: "Projects",
     links: [
-      { label: "C2 at DLF Garden City", href: "/projects/c2" },
-      { label: "C5 at DLF Garden City", href: "/projects/c5" },
-      { label: "E11 at DLF Garden City", href: "/projects/e11" },
-      { label: "EA 04 at Alameda", href: "/projects/ea04" },
+      { label: "C2 at DLF Garden City", href: projectPath("c2") },
+      { label: "C5 at DLF Garden City", href: projectPath("c5") },
+      { label: "E11 at DLF Garden City", href: projectPath("e11") },
+      { label: "EA 04 at Alameda", href: projectPath("ea04") },
     ],
   },
   {
@@ -113,7 +114,10 @@ function getSocialIcon(label: string): ReactNode {
   return socialIcons[key] ?? <span className="text-xs uppercase tracking-[0.14em]">{label}</span>;
 }
 
-export default async function SiteFooter({ footerImage }: { footerImage?: string } = {}) {
+export default async function SiteFooter({
+  footerImage,
+  footerImageAlt,
+}: { footerImage?: string; footerImageAlt?: string } = {}) {
   const year = new Date().getFullYear();
 
   let settings: FooterSettings | null = null;
@@ -150,7 +154,7 @@ export default async function SiteFooter({ footerImage }: { footerImage?: string
         <div className="relative w-full overflow-hidden lg:h-[52vh]">
           <Image
             src={image}
-            alt=""
+            alt={footerImageAlt ?? "Emarat Realty luxury residences in Gurugram"}
             width={0}
             height={0}
             sizes="100vw"

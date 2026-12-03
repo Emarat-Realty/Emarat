@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Image from "@/components/Image";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
@@ -18,13 +18,22 @@ import { getSanityProject, getSanityProjectSlugs, getSanityProjectSeo } from "@/
 import { sanityFetch } from "@/sanity/lib/live";
 import { PROJECTS_PAGE_QUERY } from "@/sanity/lib/queries";
 import { buildMetadata, pickStr, pickArr } from "@/sanity/lib/page";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, residenceJsonLd, toMetaDescription } from "@/lib/seo";
+import { projectKeyFromUrlSlug, projectPath, projectUrlSlug } from "@/lib/projectUrls";
+
+/* "DLF Garden City, Sector 93, Gurugram" → "Sector 93 Gurugram" for titles. */
+function titleLocation(location?: string): string | null {
+  const sector = location?.match(/Sector\s*\d+[A-Z]?/i)?.[0];
+  return sector ? `${sector} Gurugram` : null;
+}
 
 export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
   const sanitySlugs = await getSanityProjectSlugs();
   const allSlugs = [...new Set([...sanitySlugs, ...projectSlugs])];
-  return allSlugs.map((slug) => ({ slug }));
+  return allSlugs.map((slug) => ({ slug: projectUrlSlug(slug) }));
 }
 
 export async function generateMetadata({
@@ -32,13 +41,18 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug: urlSlug } = await params;
+  const slug = projectKeyFromUrlSlug(urlSlug);
   const project = (await getSanityProject(slug)) ?? getProject(slug);
-  if (!project) return { title: "Project Not Found · Emarat Realty" };
+  if (!project) return { title: "Project Not Found | Emarat Realty" };
   const seo = await getSanityProjectSeo(slug);
+  const where = titleLocation(project.location);
   return buildMetadata(seo ?? undefined, {
-    title: `${project.title} · Emarat Realty`,
-    description: `${project.tagline} ${project.config}, ${project.size}, at ${project.location}. ${project.status}.`,
+    title: where ? `${project.title}, ${where} | Emarat Realty` : `${project.title} | Emarat Realty`,
+    description: toMetaDescription(
+      `${project.config} at ${project.location} by Emarat Realty. ${project.size}. ${project.status}. View floor plans, amenities and location, and book a site visit.`,
+    ),
+    path: projectPath(slug),
   });
 }
 
@@ -47,7 +61,10 @@ export default async function ProjectPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
+  const { slug: urlSlug } = await params;
+  const slug = projectKeyFromUrlSlug(urlSlug);
+  // Old short URLs (/projects/c2) move permanently to the descriptive one.
+  if (urlSlug !== projectUrlSlug(slug)) permanentRedirect(projectPath(slug));
   const project = (await getSanityProject(slug)) ?? getProject(slug);
   if (!project) notFound();
 
@@ -115,6 +132,22 @@ export default async function ProjectPage({
   return (
     <>
       <SiteNav />
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Projects", path: "/projects" },
+            { name: project.title, path: projectPath(slug) },
+          ]),
+          residenceJsonLd({
+            name: project.title,
+            path: projectPath(slug),
+            description: toMetaDescription(`${project.config} at ${project.location}. ${project.size}.`),
+            location: project.location,
+            image: typeof project.heroImage === "string" ? project.heroImage : undefined,
+          }),
+        ]}
+      />
       <main>
         {/* ---------------- 1 · Hero Banner ---------------- */}
         <section
@@ -295,7 +328,7 @@ export default async function ProjectPage({
         {/* ---------------- 7 · Enquiry Form ---------------- */}
         <EnquiryForm projectTitle={project.title} config={project.config} labels={enquiryLabels} />
       </main>
-      <SiteFooter footerImage={projectFooterImage} />
+      <SiteFooter footerImage={projectFooterImage} footerImageAlt={`${project.title}, ${project.location}`} />
     </>
   );
 }

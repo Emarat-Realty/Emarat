@@ -32,6 +32,11 @@ const MOBILE_IMAGES = [
   "/images/C-5/C5 M.jpeg",
   "/images/E11/E11 M.jpg",
 ];
+const MOBILE_IMAGE_ALTS = [
+  "C2 independent floors at DLF Garden City, Sector 93, Gurugram",
+  "C5 independent floors at DLF Garden City, Sector 93, Gurugram",
+  "E11 independent floors at DLF Garden City, Sector 93, Gurugram",
+];
 
 // Scroll progress points where images 0→1 and 1→2 crossfade.
 const IMG_SWITCH = [0.31, 0.63] as const;
@@ -266,7 +271,7 @@ export default function ScrollVideoHero({
                   fill
                   sizes="100vw"
                   className="object-cover"
-                  alt=""
+                  alt={MOBILE_IMAGE_ALTS.at(i) ?? "Emarat Realty residences in Gurugram"}
                   priority={i === 0}
                 />
               </div>

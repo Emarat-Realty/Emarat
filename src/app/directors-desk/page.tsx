@@ -62,7 +62,8 @@ const FB = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("directorsDeskPage");
   return buildMetadata(page?.seo, {
-    title: "Director's Desk Emarat Realty",
+    title: "Director's Desk | Emarat Realty",
+    path: "/directors-desk",
     description:
       "A message from Dr. Raahul Goel, Managing Director at Emarat Realty on quality, innovation, and building landmarks that define aspirations.",
   });

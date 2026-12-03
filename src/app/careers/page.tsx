@@ -64,7 +64,8 @@ const FB = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("careersPage");
   return buildMetadata(page?.seo, {
-    title: "Careers Emarat Realty",
+    title: "Careers | Emarat Realty, Gurugram",
+    path: "/careers",
     description:
       "Build a career with Emarat Realty opportunities in architecture, engineering, sales, marketing and project management at our Gurugram office.",
   });

@@ -23,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const seo = (data as any)?.seo;
   return buildMetadata(seo, {
-    title: "Emarat Realty Luxury Real Estate in Gurugram",
+    title: "Emarat Realty | Luxury Real Estate Developer in Gurugram",
+    path: "/",
     description:
       "A distinguished leader in luxury real estate, specialising in exquisite residences and high-end commercial spaces at DLF Garden City, Sector 93, Gurugram.",
   });

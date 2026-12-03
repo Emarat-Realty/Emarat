@@ -148,8 +148,9 @@ export async function generateMetadata({
   const project = resolveProject(sanityProjects, slug);
   if (!project) return { title: "Project Not Found · Emarat Realty" };
   return buildMetadata(undefined, {
-    title: `${project.title} · Emarat Realty`,
+    title: `${project.title} | Upcoming Project by Emarat Realty`,
     description: project.tagline ?? `An upcoming Emarat Realty development in ${project.location}.`,
+    path: `/upcoming-projects/${slug}`,
   });
 }
 

@@ -5,6 +5,28 @@ import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/sections/SiteFooter";
 import { getPostBySlug } from "@/lib/sanity.client";
 import { renderPortableText } from "@/lib/portableText";
+import JsonLd from "@/components/JsonLd";
+import { blogPostingJsonLd, breadcrumbJsonLd, toMetaDescription } from "@/lib/seo";
+
+/* Plain text from Portable Text, for meta descriptions. */
+function plainText(body: unknown): string {
+  if (!Array.isArray(body)) return "";
+  return (body as Array<{ _type?: string; children?: Array<{ text?: string }> }>)
+    .filter((b) => b._type === "block")
+    .map((b) => (b.children ?? []).map((c) => c.text ?? "").join(""))
+    .join(" ");
+}
+
+/* Keep the brand suffix only when the title still fits Google's ~60 characters. */
+function postTitle(title?: string): string {
+  if (!title) return "Emarat Realty";
+  return title.length <= 44 ? `${title} | Emarat Realty` : title;
+}
+
+/* SEO fields an editor set in Sanity win; otherwise derive from the post. */
+function postDescription(post: { seo?: { metaDescription?: string }; excerpt?: string; body?: unknown }): string {
+  return toMetaDescription(post.seo?.metaDescription || post.excerpt || plainText(post.body));
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -14,11 +36,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) return {};
+  const title = post.seo?.metaTitle?.trim() || postTitle(post.title);
+  const description = postDescription(post);
+  const path = `/blog/${slug}`;
   return {
-    title: post.title ? `${post.title} — Emarat Realty` : "Emarat Realty",
-    openGraph: post.mainImage?.asset?.url
-      ? { images: [{ url: post.mainImage.asset.url }] }
-      : undefined,
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      url: path,
+      title,
+      description,
+      ...(post.publishedAt ? { publishedTime: post.publishedAt } : {}),
+      ...(post.mainImage?.asset?.url ? { images: [{ url: post.mainImage.asset.url }] } : {}),
+    },
   };
 }
 
@@ -39,6 +71,23 @@ export default async function PostPage({ params }: Props) {
   return (
     <>
       <SiteNav />
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+            { name: post.title ?? "Article", path: `/blog/${slug}` },
+          ]),
+          blogPostingJsonLd({
+            title: post.title ?? "Emarat Realty",
+            path: `/blog/${slug}`,
+            description: postDescription(post),
+            image: img,
+            datePublished: post.publishedAt,
+            authorName: post.author?.name,
+          }),
+        ]}
+      />
       <main className="theme-light">
         {/* Hero image */}
         {img && (

@@ -41,7 +41,8 @@ const HERO_FALLBACK = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("newsPage");
   return buildMetadata(page?.seo, {
-    title: "News & Insights Emarat Realty",
+    title: "Gurugram Real Estate Insights & Blog | Emarat Realty",
+    path: "/blog",
     description:
       "From Vision to Value project updates, market notes and feature articles from Emarat Realty in Gurugram.",
   });

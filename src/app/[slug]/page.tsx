@@ -46,8 +46,9 @@ export async function generateMetadata({
   const page = await getLandingPage(slug);
   if (!page) return { title: "Page Not Found · Emarat Realty" };
   return buildMetadata(page.seo, {
-    title: page.hero?.titleTop ? `${page.hero.titleTop} · Emarat Realty` : "Emarat Realty",
+    title: page.hero?.titleTop ? `${page.hero.titleTop} | Emarat Realty` : "Emarat Realty",
     description: page.hero?.subtitle ?? "",
+    path: `/${slug}`,
   });
 }
 
