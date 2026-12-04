@@ -41,6 +41,10 @@ const MOBILE_IMAGE_ALTS = [
 // Scroll progress points where images 0→1 and 1→2 crossfade.
 const IMG_SWITCH = [0.31, 0.63] as const;
 
+// The page's one H1: says what we build and where, for search engines and
+// screen readers. The poetic scroll lines below stay as the visual headline.
+const HERO_H1 = "Luxury Independent Floors in Gurugram";
+
 type Anchor =
   | "top-left"  | "top-center"  | "top-right"
   | "mid-left"  | "center"      | "mid-right"
@@ -309,7 +313,6 @@ export default function ScrollVideoHero({
 
         {/* Text overlays — GSAP drives opacity/y via blockRefs */}
         {resolvedBlocks.map((b, i) => {
-          const Heading = (i === 0 ? "h1" : "h2") as "h1" | "h2";
           return (
             <div
               key={b.id}
@@ -318,9 +321,12 @@ export default function ScrollVideoHero({
               style={i !== 0 ? { opacity: 0, visibility: "hidden" } : undefined}
             >
               <div className="max-w-3xl" style={{ textShadow: "0 1px 40px rgba(0,0,0,0.45)" }}>
-                <Heading className="font-display h-section text-[color:var(--fg)]">
-                  {b.heading}
-                </Heading>
+                {i === 0 && (
+                  <h1 className="mb-4 text-[0.6875rem] uppercase tracking-[0.3em] text-[color:var(--accent)] sm:text-xs">
+                    {HERO_H1}
+                  </h1>
+                )}
+                <p className="font-display h-section text-[color:var(--fg)]">{b.heading}</p>
               </div>
             </div>
           );

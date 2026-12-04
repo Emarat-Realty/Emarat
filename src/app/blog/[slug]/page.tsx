@@ -11,8 +11,8 @@ import { blogPostingJsonLd, breadcrumbJsonLd, toMetaDescription } from "@/lib/se
 /* Plain text from Portable Text, for meta descriptions. */
 function plainText(body: unknown): string {
   if (!Array.isArray(body)) return "";
-  return (body as Array<{ _type?: string; children?: Array<{ text?: string }> }>)
-    .filter((b) => b._type === "block")
+  return (body as Array<{ _type?: string; style?: string; children?: Array<{ text?: string }> }>)
+    .filter((b) => b._type === "block" && (!b.style || b.style === "normal"))
     .map((b) => (b.children ?? []).map((c) => c.text ?? "").join(""))
     .join(" ");
 }
@@ -25,7 +25,10 @@ function postTitle(title?: string): string {
 
 /* SEO fields an editor set in Sanity win; otherwise derive from the post. */
 function postDescription(post: { seo?: { metaDescription?: string }; excerpt?: string; body?: unknown }): string {
-  return toMetaDescription(post.seo?.metaDescription || post.excerpt || plainText(post.body));
+  // Excerpts cut off with an ellipsis read badly as a Google snippet; use the
+  // opening paragraphs of the post instead.
+  const excerpt = post.excerpt && !/…|\.\.\./.test(post.excerpt) ? post.excerpt : "";
+  return toMetaDescription(post.seo?.metaDescription || excerpt || plainText(post.body));
 }
 
 export const dynamic = 'force-dynamic';
