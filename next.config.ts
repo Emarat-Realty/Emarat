@@ -44,6 +44,13 @@ const nextConfig: NextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // Page URLs from the old static site that Google still lists.
+      { source: "/index.html", destination: "/", permanent: true },
+      ...["about", "contact", "careers", "projects", "upcoming-projects", "news", "blog"].map((page) => ({
+        source: `/${page}.html`,
+        destination: `/${page}`,
+        permanent: true,
+      })),
       // Blog post renamed in Sanity so its URL matches its title.
       {
         source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
