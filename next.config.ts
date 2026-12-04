@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // Blog post renamed in Sanity so its URL matches its title.
+      {
+        source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
+        destination: "/blog/rent-vs-buy-in-gurgaon",
+        permanent: true,
+      },
       // Short project URLs → descriptive ones (keep in sync with src/lib/projectUrls.ts).
       ...Object.entries(PROJECT_URL_SLUGS).map(([key, pretty]) => ({
         source: `/projects/${key}`,
