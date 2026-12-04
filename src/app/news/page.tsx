@@ -69,7 +69,8 @@ function formatDate(d?: string) {
 }
 
 export const metadata: Metadata = {
-  title: "News — Emarat Realty",
+  title: "News & Press | Emarat Realty",
+  alternates: { canonical: "/news" },
   description:
     "Press coverage, announcements and industry updates from Emarat Realty.",
 };

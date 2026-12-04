@@ -100,7 +100,8 @@ export async function generateMetadata(): Promise<Metadata> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pc = (data as any) ?? {};
   return buildMetadata(pc?.seo, {
-    title: "Upcoming Projects — Emarat Realty",
+    title: "Upcoming Projects | Emarat Realty",
+    path: "/upcoming-projects",
     description:
       "Explore Emarat Realty's upcoming residential projects in Goa, Bhimtal, Lansdowne and Jewar — luxury living across India's most sought-after destinations.",
   });

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
+import { PROJECT_URL_SLUGS } from "./src/lib/projectUrls";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -43,6 +44,25 @@ const nextConfig: NextConfig = {
         destination: "/projects",
         permanent: true,
       },
+      // Page URLs from the old static site that Google still lists.
+      { source: "/index.html", destination: "/", permanent: true },
+      ...["about", "contact", "careers", "projects", "upcoming-projects", "news", "blog"].map((page) => ({
+        source: `/${page}.html`,
+        destination: `/${page}`,
+        permanent: true,
+      })),
+      // Blog post renamed in Sanity so its URL matches its title.
+      {
+        source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
+        destination: "/blog/rent-vs-buy-in-gurgaon",
+        permanent: true,
+      },
+      // Short project URLs → descriptive ones (keep in sync with src/lib/projectUrls.ts).
+      ...Object.entries(PROJECT_URL_SLUGS).map(([key, pretty]) => ({
+        source: `/projects/${key}`,
+        destination: `/projects/${pretty}`,
+        permanent: true,
+      })),
     ];
   },
   images: {

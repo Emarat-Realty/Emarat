@@ -63,7 +63,8 @@ const FB = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("contactPage");
   return buildMetadata(page?.seo, {
-    title: "Contact Emarat Realty",
+    title: "Contact Emarat Realty | Civil Lines, Gurugram",
+    path: "/contact",
     description:
       "Speak to the Emarat Realty team 2nd Floor, Sector-15, Civil Lines, Gurugram. Call +91 84509 84509 or email info@emaratrealty.com.",
   });

@@ -103,6 +103,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("privacyPolicyPage");
   return buildMetadata(page?.seo, {
     title: "Privacy Policy | Emarat Realty",
+    path: "/privacy-policy",
     description:
       "Read Emarat Realty's Privacy Policy to understand how we collect, use, and protect your personal information.",
   });

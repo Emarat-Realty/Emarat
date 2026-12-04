@@ -1,6 +1,7 @@
 import { sanityFetch } from "@/sanity/lib/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import SiteNavClient, { type NavItem } from "@/components/SiteNavClient";
+import { projectPath } from "@/lib/projectUrls";
 
 // Default menu — used until/unless overridden in Sanity → Site Settings → Nav.
 const DEFAULT_NAV: NavItem[] = [
@@ -15,10 +16,10 @@ const DEFAULT_NAV: NavItem[] = [
   {
     label: "Projects",
     dropdown: [
-      { href: "/projects/c2", label: "C2 at DLF Garden City" },
-      { href: "/projects/c5", label: "C5 at DLF Garden City" },
-      { href: "/projects/e11", label: "E11 at DLF Garden City" },
-      { href: "/projects/ea04", label: "EA 04 at Alameda" },
+      { href: projectPath("c2"), label: "C2 at DLF Garden City" },
+      { href: projectPath("c5"), label: "C5 at DLF Garden City" },
+      { href: projectPath("e11"), label: "E11 at DLF Garden City" },
+      { href: projectPath("ea04"), label: "EA 04 at Alameda" },
     ],
   },
   {

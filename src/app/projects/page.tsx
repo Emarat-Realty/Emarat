@@ -11,6 +11,7 @@ import { getSanityProjectListings } from "@/lib/sanity.projects";
 import { sanityFetch } from "@/sanity/lib/live";
 import { PROJECTS_PAGE_QUERY } from "@/sanity/lib/queries";
 import { getPageContent, mergeHero, buildMetadata, pickStr, pickArr } from "@/sanity/lib/page";
+import { projectPath } from "@/lib/projectUrls";
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,8 @@ const HERO_FALLBACK = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("projectsPage");
   return buildMetadata(page?.seo, {
-    title: "Projects Emarat Realty",
+    title: "Independent Floors in Gurugram | Emarat Realty Projects",
+    path: "/projects",
     description:
       "Selected projects by Emarat Realty C2, C5 and E11 independent floors at DLF Garden City; EA 04 boutique private floors at Alameda, Sector 73 Gurugram.",
   });
@@ -208,7 +210,7 @@ export default async function ProjectsPage() {
               >
                 {/* Image */}
                 <div className={`col-span-12 lg:col-span-7 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                  <Link href={`/projects/${p.id}`} className="group block">
+                  <Link href={projectPath(p.id)} className="group block">
                     <Reveal className="relative aspect-[4/3] overflow-hidden rounded-md bg-[color:var(--bg-alt)]">
                       <Image
                         src={p.img}
@@ -224,7 +226,7 @@ export default async function ProjectsPage() {
 
                 {/* Details */}
                 <div className={`col-span-12 lg:col-span-5 ${i % 2 === 1 ? "lg:order-1" : ""}`}>
-                  <Link href={`/projects/${p.id}`} className="transition-colors hover:text-[color:var(--accent)]">
+                  <Link href={projectPath(p.id)} className="transition-colors hover:text-[color:var(--accent)]">
                     <SplitReveal
                       as="h2"
                       className="font-display h-sub"
@@ -264,10 +266,10 @@ export default async function ProjectsPage() {
                   </ul>
 
                   <Reveal delay={0.4} className="mt-8 flex gap-3">
-                    <CircleButton href={`/projects/${p.id}`} size="sm" variant="filled">
+                    <CircleButton href={projectPath(p.id)} size="sm" variant="filled">
                       {cardButtons.viewLabel}
                     </CircleButton>
-                    <CircleButton href={`/projects/${p.id}#enquiry`} size="sm" variant="outline">
+                    <CircleButton href={`${projectPath(p.id)}#enquiry`} size="sm" variant="outline">
                       {cardButtons.enquireLabel}
                     </CircleButton>
                   </Reveal>

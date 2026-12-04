@@ -71,7 +71,8 @@ const FB = {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("aboutPage");
   return buildMetadata(page?.seo, {
-    title: "About Emarat Realty",
+    title: "About Emarat Realty | Luxury Homes in Gurugram",
+    path: "/about",
     description:
       "Emarat redefining luxury living in Gurugram. Vision, mission, and a 15-year legacy across real estate, hospitality, manufacturing and trading.",
   });

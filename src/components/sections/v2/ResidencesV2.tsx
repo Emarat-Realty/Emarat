@@ -7,6 +7,7 @@ import Reveal from "@/components/motion/Reveal";
 import SplitReveal from "@/components/motion/SplitReveal";
 import RevealImage from "@/components/motion/RevealImage";
 import CircleButton from "@/components/CircleButton";
+import { projectPath } from "@/lib/projectUrls";
 
 type Feature = { icon: React.ReactNode; label: string };
 
@@ -71,7 +72,7 @@ const RESIDENCES: Residence[] = [
     status: "Now Selling",
     type: "S + 4",
     img: "/images/C-2/building.jpg",
-    href: "/projects/c2",
+    href: projectPath("c2"),
     features: [
       { icon: Icons.floors, label: "5 BHK Independent Floors" },
       { icon: Icons.expand, label: "Large Open Spaces" },
@@ -86,7 +87,7 @@ const RESIDENCES: Residence[] = [
     status: "Now Selling",
     type: "S + 4",
     img: "/images/C-5/building.jpg",
-    href: "/projects/c5",
+    href: projectPath("c5"),
     features: [
       { icon: Icons.kitchen, label: "Modular Kitchen with HOB" },
       { icon: Icons.balcony, label: "Wrap-around Balconies" },
@@ -101,7 +102,7 @@ const RESIDENCES: Residence[] = [
     status: "New Launch",
     type: "S + 4",
     img: "/images/E11/building.jpg",
-    href: "/projects/e11",
+    href: projectPath("e11"),
     features: [
       { icon: Icons.vastu, label: "Vastu Compliant" },
       { icon: Icons.ev, label: "Electric Car Charging Provision" },
@@ -116,7 +117,7 @@ const RESIDENCES: Residence[] = [
     status: "Now Selling",
     type: "S + 3",
     img: "/images/EA4/building.jpg",
-    href: "/projects/ea04",
+    href: projectPath("ea04"),
     features: [
       { icon: Icons.elevator, label: "Dual High Speed Elevators" },
       { icon: Icons.security, label: "Security Monitoring" },
@@ -154,7 +155,7 @@ function toResidences(projects?: SanityProject[]): Residence[] {
   const mapped = (projects ?? [])
     .filter((p) => p.sliderImage || p.heroImage)
     .map((p, i) => {
-      const fallback = RESIDENCES.find((r) => r.href === `/projects/${p.slug}`) ?? RESIDENCES[i % RESIDENCES.length];
+      const fallback = RESIDENCES.find((r) => p.slug && r.href === projectPath(p.slug)) ?? RESIDENCES[i % RESIDENCES.length];
       return {
         no: p.no ?? String(i + 1).padStart(2, "0"),
         title: p.title ?? "",
@@ -162,7 +163,7 @@ function toResidences(projects?: SanityProject[]): Residence[] {
         status: p.status ?? "",
         type: p.size ?? p.config ?? "",
         img: (p.sliderImage || p.heroImage) as string,
-        href: p.slug ? `/projects/${p.slug}` : "/projects",
+        href: p.slug ? projectPath(p.slug) : "/projects",
         features: fallback.features,
       };
     });

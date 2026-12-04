@@ -103,6 +103,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageContent("termsPage");
   return buildMetadata(page?.seo, {
     title: "Terms & Conditions | Emarat Realty",
+    path: "/terms-and-conditions",
     description: "Read the Terms & Conditions that govern your use of the Emarat Realty website.",
   });
 }
