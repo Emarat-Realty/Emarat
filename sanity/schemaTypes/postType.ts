@@ -27,6 +27,14 @@ export const postType = defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt text",
+          type: "string",
+          description: "Describe the photo for Google and screen readers. If empty, the post title is used.",
+        }),
+      ],
     }),
     defineField({
       name: "publishedAt",

@@ -51,6 +51,12 @@ const nextConfig: NextConfig = {
         destination: `/${page}`,
         permanent: true,
       })),
+      // Common guesses at old contact/about URLs seen in the logs.
+      ...["/contact_us", "/contact-us", "/about-us", "/about_us"].map((source) => ({
+        source,
+        destination: source.startsWith("/contact") ? "/contact" : "/about",
+        permanent: true,
+      })),
       // Blog post renamed in Sanity so its URL matches its title.
       {
         source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
