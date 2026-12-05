@@ -97,7 +97,7 @@ export default async function PostPage({ params }: Props) {
           <div className="relative h-[34svh] min-h-[200px] w-full overflow-hidden lg:h-[85svh]">
             <Image
               src={img}
-              alt={post.title ?? ""}
+              alt={post.mainImage?.alt || post.title || ""}
               fill
               priority
               sizes="100vw"

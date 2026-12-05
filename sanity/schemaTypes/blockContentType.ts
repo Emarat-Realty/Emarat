@@ -1,4 +1,4 @@
-import { defineType, defineArrayMember } from "sanity";
+import { defineType, defineArrayMember, defineField } from "sanity";
 
 export const blockContentType = defineType({
   title: "Block Content",
@@ -50,6 +50,14 @@ export const blockContentType = defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alt text",
+          type: "string",
+          description: "Describe the image for Google and screen readers. Leave empty for purely decorative icons.",
+        }),
+      ],
     }),
   ],
 });

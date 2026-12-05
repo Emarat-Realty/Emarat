@@ -20,7 +20,7 @@ export async function getAllPosts() {
         title,
         slug,
         author->,
-        mainImage { asset->{ url } },
+        mainImage { alt, asset->{ url } },
         publishedAt,
         body
       }`,
@@ -41,7 +41,7 @@ export async function getPostBySlug(slug: string) {
         title,
         slug,
         author->,
-        mainImage { asset->{ url } },
+        mainImage { alt, asset->{ url } },
         publishedAt,
         excerpt,
         seo { metaTitle, metaDescription },

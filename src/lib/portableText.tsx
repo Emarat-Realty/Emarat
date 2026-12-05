@@ -186,7 +186,7 @@ export function renderPortableText(
         >
           <Image
             src={imgSrc}
-            alt=""
+            alt={(block as { alt?: string }).alt ?? ""}
             fill
             sizes="(min-width: 740px) 740px, 100vw"
             className="object-cover"
