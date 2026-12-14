@@ -5,6 +5,7 @@ import { HONEYPOT_FIELD, TIMESTAMP_FIELD, isSpamSubmission, isRateLimited } from
 import { sanityFetch } from "@/sanity/lib/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import type { EmailNotificationsSettings } from "@/lib/email";
+import { pushLeadToSellDo } from "@/lib/selldo";
 
 const FORM_TITLES: Record<string, string> = {
   contact: "New contact enquiry",
@@ -68,6 +69,14 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Failed to send form submission email", err);
     return NextResponse.json({ error: "Failed to send" }, { status: 502 });
+  }
+
+  // A CRM failure must not fail the visitor's submission: the team email above
+  // has already gone out, so the lead is never lost.
+  try {
+    await pushLeadToSellDo(formName, FORM_TITLES[formName], cleanFields);
+  } catch (err) {
+    console.error("Failed to push lead to Sell.do", err);
   }
 
   const submitterEmail = cleanFields.Email || cleanFields.email;

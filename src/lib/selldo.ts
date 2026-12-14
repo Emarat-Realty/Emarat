@@ -1,0 +1,63 @@
+// Pushes website form submissions into Sell.do CRM as leads.
+// Server-only: the API key comes from SELLDO_API_KEY and must never be
+// exposed to the client (no NEXT_PUBLIC_ prefix).
+
+const SELLDO_ENDPOINT = "https://app.sell.do/api/leads/create";
+
+// Forms that represent a sales lead. Newsletter signups (email only) are skipped.
+const LEAD_FORMS = new Set([
+  "contact",
+  "project-enquiry",
+  "callback-request",
+  "home-callback",
+  "upcoming-project-interest",
+  "brochure-download",
+]);
+
+const LEAD_KEYS = new Set(["Name", "Phone", "Email"]);
+
+export async function pushLeadToSellDo(
+  formName: string,
+  formTitle: string,
+  fields: Record<string, string>,
+): Promise<void> {
+  if (!LEAD_FORMS.has(formName)) return;
+
+  const apiKey = process.env.SELLDO_API_KEY;
+  if (!apiKey) {
+    console.warn("SELLDO_API_KEY is not set; skipping Sell.do lead push");
+    return;
+  }
+
+  const phone = (fields.Phone || "").replace(/[^\d+]/g, "");
+  const email = (fields.Email || "").trim();
+  if (!phone && !email) return;
+
+  // Everything that isn't a core contact field goes into the lead note,
+  // e.g. Project, Interested in, Enquiring as, Message, Preferred time.
+  const noteParts = [`Website: ${formTitle}`];
+  for (const [key, value] of Object.entries(fields)) {
+    if (!LEAD_KEYS.has(key) && value.trim()) noteParts.push(`${key}: ${value.trim()}`);
+  }
+
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    "sell_do[form][lead][name]": (fields.Name || "").trim(),
+    "sell_do[form][lead][phone]": phone,
+    "sell_do[form][lead][email]": email,
+    "sell_do[form][note][content]": noteParts.join("\n").slice(0, 2000),
+  });
+  const campaignSrd = process.env.SELLDO_CAMPAIGN_SRD;
+  if (campaignSrd) params.set("sell_do[campaign][srd]", campaignSrd);
+
+  // POST body (not query string) so the key never lands in URLs or logs.
+  const res = await fetch(SELLDO_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params,
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    throw new Error(`Sell.do responded ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+}
