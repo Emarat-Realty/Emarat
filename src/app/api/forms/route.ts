@@ -61,22 +61,28 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid form submission" }, { status: 400 });
   }
 
+  // The lead is saved if EITHER Sell.do or the team email succeeds; the visitor
+  // only sees an error when both fail, so one broken channel never loses a lead.
+  let savedToCrm = false;
+  try {
+    savedToCrm = await pushLeadToSellDo(formName, FORM_TITLES[formName], cleanFields);
+  } catch (err) {
+    console.error("Failed to push lead to Sell.do", err);
+  }
+
+  let emailed = false;
   try {
     await sendFormSubmissionEmail({
       subject: `${FORM_TITLES[formName]} — Emarat Realty`,
       fields: cleanFields,
     });
+    emailed = true;
   } catch (err) {
     console.error("Failed to send form submission email", err);
-    return NextResponse.json({ error: "Failed to send" }, { status: 502 });
   }
 
-  // A CRM failure must not fail the visitor's submission: the team email above
-  // has already gone out, so the lead is never lost.
-  try {
-    await pushLeadToSellDo(formName, FORM_TITLES[formName], cleanFields);
-  } catch (err) {
-    console.error("Failed to push lead to Sell.do", err);
+  if (!savedToCrm && !emailed) {
+    return NextResponse.json({ error: "Failed to send" }, { status: 502 });
   }
 
   const submitterEmail = cleanFields.Email || cleanFields.email;

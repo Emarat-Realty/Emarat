@@ -20,18 +20,18 @@ export async function pushLeadToSellDo(
   formName: string,
   formTitle: string,
   fields: Record<string, string>,
-): Promise<void> {
-  if (!LEAD_FORMS.has(formName)) return;
+): Promise<boolean> {
+  if (!LEAD_FORMS.has(formName)) return false;
 
   const apiKey = process.env.SELLDO_API_KEY;
   if (!apiKey) {
     console.warn("SELLDO_API_KEY is not set; skipping Sell.do lead push");
-    return;
+    return false;
   }
 
   const phone = (fields.Phone || "").replace(/[^\d+]/g, "");
   const email = (fields.Email || "").trim();
-  if (!phone && !email) return;
+  if (!phone && !email) return false;
 
   // Everything that isn't a core contact field goes into the lead note,
   // e.g. Project, Interested in, Enquiring as, Message, Preferred time.
@@ -57,7 +57,19 @@ export async function pushLeadToSellDo(
     body: params,
     signal: AbortSignal.timeout(8000),
   });
+  const text = await res.text();
   if (!res.ok) {
-    throw new Error(`Sell.do responded ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    throw new Error(`Sell.do responded ${res.status}: ${text.slice(0, 300)}`);
   }
+  // Sell.do can answer 200 with an error payload; don't count that as saved.
+  try {
+    const json = JSON.parse(text) as { error?: unknown; errors?: unknown };
+    if (json && (json.error || json.errors)) {
+      throw new Error(`Sell.do rejected the lead: ${text.slice(0, 300)}`);
+    }
+  } catch (err) {
+    if (err instanceof SyntaxError) return true; // non-JSON 200 body: treat as accepted
+    throw err;
+  }
+  return true;
 }
