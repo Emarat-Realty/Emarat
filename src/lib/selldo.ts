@@ -63,8 +63,10 @@ export async function pushLeadToSellDo(
   }
   // Sell.do can answer 200 with an error payload; don't count that as saved.
   try {
-    const json = JSON.parse(text) as { error?: unknown; errors?: unknown };
-    if (json && (json.error || json.errors)) {
+    const json = JSON.parse(text) as { sell_do_lead_id?: unknown; error?: unknown; errors?: unknown };
+    // Sell.do always sends `"error": []`; only a non-empty error with no lead id is a failure.
+    const hasError = (v: unknown) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
+    if (json && !json.sell_do_lead_id && (hasError(json.error) || hasError(json.errors))) {
       throw new Error(`Sell.do rejected the lead: ${text.slice(0, 300)}`);
     }
   } catch (err) {
