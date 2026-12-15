@@ -23,12 +23,6 @@ export async function pushLeadToSellDo(
 ): Promise<boolean> {
   if (!LEAD_FORMS.has(formName)) return false;
 
-  const apiKey = process.env.SELLDO_API_KEY;
-  if (!apiKey) {
-    console.warn("SELLDO_API_KEY is not set; skipping Sell.do lead push");
-    return false;
-  }
-
   const phone = (fields.Phone || "").replace(/[^\d+]/g, "");
   const email = (fields.Email || "").trim();
   if (!phone && !email) return false;
@@ -40,15 +34,38 @@ export async function pushLeadToSellDo(
     if (!LEAD_KEYS.has(key) && value.trim()) noteParts.push(`${key}: ${value.trim()}`);
   }
 
+  return createSellDoLead({
+    name: (fields.Name || "").trim(),
+    phone,
+    email,
+    note: noteParts.join("\n"),
+    campaignSrd: process.env.SELLDO_CAMPAIGN_SRD,
+  });
+}
+
+// Creates a lead with a note. Returns false if the API key is missing and
+// throws if Sell.do is unreachable or rejects the lead.
+export async function createSellDoLead(lead: {
+  name: string;
+  phone: string;
+  email?: string;
+  note: string;
+  campaignSrd?: string;
+}): Promise<boolean> {
+  const apiKey = process.env.SELLDO_API_KEY;
+  if (!apiKey) {
+    console.warn("SELLDO_API_KEY is not set; skipping Sell.do lead push");
+    return false;
+  }
+
   const params = new URLSearchParams({
     api_key: apiKey,
-    "sell_do[form][lead][name]": (fields.Name || "").trim(),
-    "sell_do[form][lead][phone]": phone,
-    "sell_do[form][lead][email]": email,
-    "sell_do[form][note][content]": noteParts.join("\n").slice(0, 2000),
+    "sell_do[form][lead][name]": lead.name,
+    "sell_do[form][lead][phone]": lead.phone,
+    "sell_do[form][lead][email]": lead.email || "",
+    "sell_do[form][note][content]": lead.note.slice(0, 2000),
   });
-  const campaignSrd = process.env.SELLDO_CAMPAIGN_SRD;
-  if (campaignSrd) params.set("sell_do[campaign][srd]", campaignSrd);
+  if (lead.campaignSrd) params.set("sell_do[campaign][srd]", lead.campaignSrd);
 
   // POST body (not query string) so the key never lands in URLs or logs.
   const res = await fetch(SELLDO_ENDPOINT, {
