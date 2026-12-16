@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
-import { PROJECT_URL_SLUGS } from "./src/lib/projectUrls";
+import { PROJECT_URL_SLUGS, projectPath } from "./src/lib/projectUrls";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -52,6 +52,19 @@ const nextConfig: NextConfig = {
         destination: `/${page}`,
         permanent: true,
       })),
+      // Remaining old-site URLs that Search Console reports as 404 (Dec 2026).
+      { source: "/privacy-policy.html", destination: "/privacy-policy", permanent: true },
+      { source: "/our-team.html", destination: "/about", permanent: true },
+      { source: "/chairmans-desk.html", destination: "/directors-desk", permanent: true },
+      { source: "/c2at-dlf-garden-city.html", destination: projectPath("c2"), permanent: true },
+      { source: "/ea-04-almeda.html", destination: projectPath("ea04"), permanent: true },
+      { source: "/project-5-alameda.html", destination: projectPath("ea04"), permanent: true },
+      // The numbers don't say which project these were, so send them to the list.
+      { source: "/project-:number(\\d+)-dlf-garden-city.html", destination: "/projects", permanent: true },
+      // WordPress archive and feed URLs from the old blog.
+      { source: "/blog/:archive(category|tag|page)/:path*", destination: "/blog", permanent: true },
+      { source: "/blog/feed", destination: "/blog", permanent: true },
+      { source: "/blog/comments/feed", destination: "/blog", permanent: true },
       // Blog post renamed in Sanity so its URL matches its title.
       {
         source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
