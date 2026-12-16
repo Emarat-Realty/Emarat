@@ -2,6 +2,7 @@ import Image from "@/components/Image";
 import Reveal from "@/components/motion/Reveal";
 import SplitReveal from "@/components/motion/SplitReveal";
 import CircleButton from "@/components/CircleButton";
+import { resolveProjectHref } from "@/lib/projectUrls";
 
 type Card = {
   _key?: string;
@@ -118,7 +119,7 @@ export default function FeatureCardsSection({
 
                   {c.button?.label && c.button?.href && (
                     <Reveal delay={0.4} className="mt-8">
-                      <CircleButton href={c.button.href} size="sm" variant="filled">
+                      <CircleButton href={resolveProjectHref(c.button.href)} size="sm" variant="filled">
                         {c.button.label}
                       </CircleButton>
                     </Reveal>

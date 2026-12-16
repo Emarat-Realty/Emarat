@@ -46,6 +46,7 @@ const nextConfig: NextConfig = {
       },
       // Page URLs from the old static site that Google still lists.
       { source: "/index.html", destination: "/", permanent: true },
+      { source: "/about-us.html", destination: "/about", permanent: true },
       ...["about", "contact", "careers", "projects", "upcoming-projects", "news", "blog"].map((page) => ({
         source: `/${page}.html`,
         destination: `/${page}`,

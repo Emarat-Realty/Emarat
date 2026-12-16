@@ -32,33 +32,6 @@ type NewsArticle = {
   excerpt?: string;
 };
 
-const PLACEHOLDERS: NewsArticle[] = [
-  {
-    _id: "n1",
-    title: "Emarat Realty launches E11 at DLF Garden City — Gurugram's newest luxury address",
-    source: "Hindustan Times",
-    publishedAt: "2026-05-10",
-    excerpt: "The three-side open independent floors at Sector 93 represent a new benchmark in premium residential development.",
-    mainImage: { asset: { url: "/images/E11/building.jpg" } },
-  },
-  {
-    _id: "n2",
-    title: "DLF Garden City Sector 93 sees record sales velocity in Q1 2026",
-    source: "Economic Times",
-    publishedAt: "2026-04-02",
-    excerpt: "Demand for premium independent floors continues to outpace supply across Gurugram's most sought-after township.",
-    mainImage: { asset: { url: "/images/C-2/building.jpg" } },
-  },
-  {
-    _id: "n3",
-    title: "Emarat Realty named among top luxury developers in NCR for 2026",
-    source: "Business Standard",
-    publishedAt: "2026-03-18",
-    excerpt: "The award recognises consistent delivery quality and customer satisfaction across the company's project portfolio.",
-    mainImage: { asset: { url: "/images/C-5/building.jpg" } },
-  },
-];
-
 function formatDate(d?: string) {
   if (!d) return "";
   return new Date(d).toLocaleDateString("en-GB", {
@@ -80,9 +53,8 @@ export default async function MediaPage() {
     query: NEWS_ARTICLES_QUERY,
     tags: ["newsArticle"],
   });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fetched = (articlesRaw as any[]) ?? [];
-  const articles: NewsArticle[] = fetched.length > 0 ? fetched : PLACEHOLDERS;
+  // Only real articles from Sanity — with none, the page shows "Stay tuned".
+  const articles = (articlesRaw as NewsArticle[] | null) ?? [];
   const [featured, ...rest] = articles;
 
   return (
@@ -126,12 +98,8 @@ export default async function MediaPage() {
                     </Reveal>
                   )}
                   <Reveal delay={0.3} className="mt-8">
-                    {featured.sourceUrl ? (
+                    {featured.sourceUrl && (
                       <CircleButton href={featured.sourceUrl} variant="outline" size="sm">
-                        Read Article
-                      </CircleButton>
-                    ) : (
-                      <CircleButton href="#" variant="outline" size="sm">
                         Read Article
                       </CircleButton>
                     )}
@@ -149,9 +117,11 @@ export default async function MediaPage() {
               <SplitReveal as="h2" className="font-display h-section">
                 More from the press.
               </SplitReveal>
-              <Reveal as="p" delay={0.15} className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
-                {rest.length} articles
-              </Reveal>
+              {rest.length > 0 && (
+                <Reveal as="p" delay={0.15} className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  {rest.length} articles
+                </Reveal>
+              )}
             </div>
 
             {rest.length === 0 ? (

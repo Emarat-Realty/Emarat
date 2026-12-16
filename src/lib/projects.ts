@@ -181,7 +181,7 @@ function typicalFloor(config: string, image: string): FloorPlan {
 /* Shared connectivity for the three DLF Garden City developments. */
 const dlfGardenCityConnectivity: LandmarkGroup[] = [
   { category: "Connectivity", items: ["Dwarka Expressway", "NH-48"] },
-  { category: "Retail", items: ["Saphire Mall", "Elan Miracle", "32nd Avenue"] },
+  { category: "Retail", items: ["Sapphire Mall", "Elan Miracle", "32nd Avenue"] },
   { category: "Growth Corridor", items: ["Manesar Golf Course", "Nakhrola Stadium", "Eros Corporate Park"] },
   { category: "Universities", items: ["Gurugram University", "The NorthCap University", "Sushant University"] },
   { category: "Schools", items: ["St. Xavier's High School", "Basant Valley School", "Rao Bharat Singh Intl. School"] },

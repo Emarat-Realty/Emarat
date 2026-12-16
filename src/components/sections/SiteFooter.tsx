@@ -3,7 +3,7 @@ import Image from "@/components/Image";
 import Link from "next/link";
 import logo from "@/images/logo.png";
 import { sanityFetch } from "@/sanity/lib/live";
-import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
+import { SEO_LANDING_PAGE_LINKS_QUERY, SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import { projectPath } from "@/lib/projectUrls";
 
 type FooterLink = { label: string; href: string };
@@ -57,7 +57,7 @@ const DEFAULT_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Projects", href: "/projects" },
       { label: "Upcoming Projects", href: "/upcoming-projects" },
-      { label: "News", href: "/blog" },
+      { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -126,6 +126,14 @@ export default async function SiteFooter({
     settings = data as FooterSettings | null;
   } catch {
     /* fall back to defaults */
+  }
+
+  let landingPages: Array<{ slug: string; title: string }> = [];
+  try {
+    const { data } = await sanityFetch({ query: SEO_LANDING_PAGE_LINKS_QUERY, tags: ["seoLandingPage"] });
+    landingPages = (data as typeof landingPages | null) ?? [];
+  } catch {
+    /* omit the row */
   }
 
   const f = settings?.footer;
@@ -225,6 +233,23 @@ export default async function SiteFooter({
           </div>
         </div>
       </div>
+
+      {landingPages.length > 0 && (
+        <nav aria-label="Property in Gurgaon" className="mx-auto mt-12 max-w-[1400px]">
+          <div className="mb-4 text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">
+            Property in Gurgaon
+          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            {landingPages.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/${p.slug}`} className="transition-colors hover:text-[color:var(--accent)]">
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       <div className="mx-auto mt-16 flex max-w-[1400px] flex-wrap items-center justify-center gap-4 border-t border-[color:var(--line)] pt-6 text-center text-xs text-[color:var(--muted)] sm:justify-between sm:text-left">
         <span>{copyright}</span>
