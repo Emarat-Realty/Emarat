@@ -34,6 +34,21 @@ function postDescription(post: { seo?: { metaDescription?: string }; excerpt?: s
   return toMetaDescription(post.seo?.metaDescription || excerpt || plainText(post.body));
 }
 
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/* The revision date an editor set, ignored when it isn't after publication. */
+function revisedOn(post: { publishedAt?: string; updatedAt?: string }): string | undefined {
+  if (!post.updatedAt) return undefined;
+  if (post.publishedAt && post.updatedAt <= post.publishedAt.slice(0, 10)) return undefined;
+  return post.updatedAt;
+}
+
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,6 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = post.seo?.metaTitle?.trim() || postTitle(post.title);
   const description = postDescription(post);
   const path = `/blog/${slug}`;
+  const updatedAt = revisedOn(post);
   return {
     title,
     description,
@@ -55,6 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       ...(post.publishedAt ? { publishedTime: post.publishedAt } : {}),
+      ...(updatedAt ? { modifiedTime: updatedAt } : {}),
       ...(post.mainImage?.asset?.url ? { images: [{ url: post.mainImage.asset.url }] } : {}),
     },
   };
@@ -66,13 +83,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const img = post.mainImage?.asset?.url as string | undefined;
-  const publishedAt = post.publishedAt
-    ? new Date(post.publishedAt).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      })
-    : null;
+  const updatedAt = revisedOn(post);
 
   return (
     <>
@@ -90,6 +101,7 @@ export default async function PostPage({ params }: Props) {
             description: postDescription(post),
             image: img,
             datePublished: post.publishedAt,
+            dateModified: updatedAt,
             authorName: post.author?.name,
           }),
         ]}
@@ -114,7 +126,13 @@ export default async function PostPage({ params }: Props) {
         <article className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 sm:py-[50px] lg:px-10 lg:py-[100px]">
           {/* Meta */}
           <div className="mb-6 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
-            {publishedAt && <span>{publishedAt}</span>}
+            {post.publishedAt && (
+              <span>
+                {updatedAt ? "Published " : ""}
+                {formatDate(post.publishedAt)}
+              </span>
+            )}
+            {updatedAt && <span>Updated {formatDate(updatedAt)}</span>}
           </div>
 
           <h1 className="font-display text-3xl leading-tight lg:text-5xl">

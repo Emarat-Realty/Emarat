@@ -43,6 +43,7 @@ export async function getPostBySlug(slug: string) {
         author->,
         mainImage { asset->{ url } },
         publishedAt,
+        updatedAt,
         excerpt,
         seo { metaTitle, metaDescription },
         body

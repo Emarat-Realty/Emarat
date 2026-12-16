@@ -127,6 +127,7 @@ export function blogPostingJsonLd(p: {
   description?: string;
   image?: string;
   datePublished?: string;
+  dateModified?: string;
   authorName?: string;
 }): JsonLdObject {
   return {
@@ -138,6 +139,7 @@ export function blogPostingJsonLd(p: {
     ...(p.description ? { description: p.description } : {}),
     ...(p.image ? { image: [absoluteUrl(p.image)] } : {}),
     ...(p.datePublished ? { datePublished: p.datePublished } : {}),
+    ...(p.dateModified ? { dateModified: p.dateModified } : {}),
     author: p.authorName
       ? { "@type": "Person", name: p.authorName }
       : { "@id": `${SITE_URL}/#organization` },
