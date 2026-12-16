@@ -220,7 +220,8 @@ export function renderPortableText(
     const style = block.style || "normal";
 
     if (HEADING_STYLES.has(style)) {
-      const Tag = style as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+      // Every page renders its own h1, so an h1 in body copy becomes an h2.
+      const Tag = (style === "h1" ? "h2" : style) as "h2" | "h3" | "h4" | "h5" | "h6";
       nodes.push(
         <Tag key={`block-${blockIndex}`} className={HEADING_CLASSES[style]}>
           {spans}

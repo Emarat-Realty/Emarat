@@ -366,6 +366,13 @@ export const SEO_LANDING_PAGE_SLUGS_QUERY = defineQuery(`
   *[_type == "seoLandingPage" && defined(slug.current)].slug.current
 `);
 
+/* Footer links — every landing page needs an internal link to be crawlable. */
+export const SEO_LANDING_PAGE_LINKS_QUERY = defineQuery(`
+  *[_type == "seoLandingPage" && defined(slug.current) && defined(title)] | order(title asc) {
+    "slug": slug.current, title
+  }
+`);
+
 export const SEO_LANDING_PAGE_BY_SLUG_QUERY = defineQuery(`
   *[_type == "seoLandingPage" && slug.current == $slug][0] {
     title,

@@ -27,6 +27,13 @@ export function projectPath(key: string): string {
   return `/projects/${projectUrlSlug(key)}`;
 }
 
+/* CMS-authored links may still use the short form ("/projects/c2"); point them
+   straight at the public URL so visitors and crawlers skip the redirect. */
+export function resolveProjectHref(href: string): string {
+  const match = href.match(/^\/projects\/([^/?#]+)(.*)$/);
+  return match ? `${projectPath(match[1])}${match[2]}` : href;
+}
+
 /* Public URL slug (or a legacy short slug) → internal key used to fetch content. */
 export function projectKeyFromUrlSlug(urlSlug: string): string {
   const lower = urlSlug.toLowerCase();

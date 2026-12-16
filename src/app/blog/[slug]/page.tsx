@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Image from "@/components/Image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/sections/SiteFooter";
 import { getPostBySlug } from "@/lib/sanity.client";
 import { renderPortableText } from "@/lib/portableText";
+import { projects } from "@/lib/projects";
+import { projectPath } from "@/lib/projectUrls";
 import JsonLd from "@/components/JsonLd";
 import { blogPostingJsonLd, breadcrumbJsonLd, toMetaDescription } from "@/lib/seo";
 
@@ -124,13 +127,27 @@ export default async function PostPage({ params }: Props) {
             </div>
           )}
 
-          <div className="mt-16 border-t border-[color:var(--line)] pt-8">
-            <a
+          <section className="mt-16 border-t border-[color:var(--line)] pt-8">
+            <h2 className="font-display text-2xl lg:text-4xl">Explore our independent floors</h2>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {projects.map((p) => (
+                <li key={p.slug}>
+                  <Link href={projectPath(p.slug)} className="text-[color:var(--accent)] hover:underline">
+                    {p.title}
+                  </Link>
+                  <p className="mt-1 text-sm text-[color:var(--muted)]">{p.location}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="mt-12 border-t border-[color:var(--line)] pt-8">
+            <Link
               href="/blog"
               className="text-sm uppercase tracking-[0.2em] text-[color:var(--accent)] hover:underline"
             >
-              ← Back to News
-            </a>
+              ← Back to Blog
+            </Link>
           </div>
         </article>
       </main>
