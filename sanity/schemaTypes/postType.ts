@@ -35,6 +35,13 @@ export const postType = defineType({
       initialValue: () => new Date().toISOString(),
     }),
     defineField({
+      name: "updatedAt",
+      title: "Updated on",
+      type: "date",
+      description:
+        "Set this when the article's facts or advice are revised. Leave it alone for spelling fixes.",
+    }),
+    defineField({
       name: "excerpt",
       title: "Excerpt",
       type: "text",
