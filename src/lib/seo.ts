@@ -101,6 +101,7 @@ export function managingDirectorJsonLd(): JsonLdObject {
     jobTitle: "Managing Director",
     worksFor: { "@id": `${SITE_URL}/#organization` },
     url: absoluteUrl("/directors-desk"),
+    sameAs: ["https://www.linkedin.com/in/dr-raahul-goel-788a3a13b/"],
   };
 }
 
