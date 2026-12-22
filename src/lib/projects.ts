@@ -87,6 +87,8 @@ export type GalleryImage = { src: string; label: string };
 
 export type Stat = { label: string; value: string };
 
+export type Faq = { question: string; answer: string };
+
 export type Project = {
   slug: string;
   no: string;
@@ -110,6 +112,7 @@ export type Project = {
   connectivity: LandmarkGroup[];
   mapQuery: string;
   highlights: string[];
+  faqs?: Faq[];
   brochure?: string;
   amenitiesBlurb?: string;
   connectivityBlurb?: string;

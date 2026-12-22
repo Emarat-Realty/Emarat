@@ -270,6 +270,24 @@ export const projectType = defineType({
       ],
     }),
 
+    defineField({
+      name: "faqs",
+      title: "FAQs",
+      description:
+        "Buyer questions shown at the bottom of the project page (and given to Google and AI search as FAQ data). Leave empty to show standard FAQs built from the project details above.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({ name: "question", title: "Question", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "answer", title: "Answer", type: "text", rows: 4, validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: "question", subtitle: "answer" } },
+        }),
+      ],
+    }),
+
     defineField({ name: "seo", title: "SEO", type: "seo" }),
   ],
 

@@ -19,7 +19,8 @@ import { sanityFetch } from "@/sanity/lib/live";
 import { PROJECTS_PAGE_QUERY } from "@/sanity/lib/queries";
 import { buildMetadata, pickStr, pickArr } from "@/sanity/lib/page";
 import JsonLd from "@/components/JsonLd";
-import { breadcrumbJsonLd, residenceJsonLd, toMetaDescription } from "@/lib/seo";
+import { breadcrumbJsonLd, defaultProjectFaqs, faqJsonLd, residenceJsonLd, toMetaDescription } from "@/lib/seo";
+import ProjectFaqs from "@/components/project/ProjectFaqs";
 import { projectKeyFromUrlSlug, projectPath, projectUrlSlug } from "@/lib/projectUrls";
 
 /* "DLF Garden City, Sector 93, Gurugram" → "Sector 93 Gurugram" for titles. */
@@ -87,6 +88,7 @@ export default async function ProjectPage({
     { href: "#floor-plans", label: pickStr(d.navFloorPlans, "Floor Plans") },
     { href: "#gallery", label: pickStr(d.navGallery, "Gallery") },
     { href: "#location", label: pickStr(d.navLocation, "Location") },
+    { href: "#faqs", label: "FAQs" },
     { href: "#enquiry", label: pickStr(d.navEnquire, "Enquire") },
   ];
   const floorPlansLabels = {
@@ -129,6 +131,9 @@ export default async function ProjectPage({
   };
   const projectFooterImage = PROJECT_FOOTER_IMAGES[slug.toLowerCase()];
 
+  // FAQs entered in Sanity win; otherwise standard ones built from the page's facts.
+  const faqs = project.faqs?.length ? project.faqs : defaultProjectFaqs(project);
+
   return (
     <>
       <SiteNav />
@@ -142,10 +147,11 @@ export default async function ProjectPage({
           residenceJsonLd({
             name: project.title,
             path: projectPath(slug),
-            description: toMetaDescription(`${project.config} at ${project.location}. ${project.size}.`),
+            description: toMetaDescription(`${project.config} at ${project.location} by Emarat Realty. ${project.size}.`),
             location: project.location,
             image: typeof project.heroImage === "string" ? project.heroImage : undefined,
           }),
+          faqJsonLd(faqs),
         ]}
       />
       <main>
@@ -325,7 +331,10 @@ export default async function ProjectPage({
         {/* ---------------- 6 · Location & Connectivity ---------------- */}
         <Connectivity landmarks={project.connectivity} mapQuery={project.mapQuery} location={project.location} labels={connectivityLabels} />
 
-        {/* ---------------- 7 · Enquiry Form ---------------- */}
+        {/* ---------------- 7 · FAQs ---------------- */}
+        <ProjectFaqs faqs={faqs} />
+
+        {/* ---------------- 8 · Enquiry Form ---------------- */}
         <EnquiryForm projectTitle={project.title} config={project.config} labels={enquiryLabels} />
       </main>
       <SiteFooter footerImage={projectFooterImage} footerImageAlt={`${project.title}, ${project.location}`} />

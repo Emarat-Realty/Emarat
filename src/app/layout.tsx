@@ -11,7 +11,7 @@ import BrochureButton from "@/components/BrochureButton";
 import { SanityLive, sanityFetch } from "@/sanity/lib/live";
 import { SITE_SETTINGS_QUERY } from "@/sanity/lib/queries";
 import JsonLd from "@/components/JsonLd";
-import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { managingDirectorJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 // Body text — Montserrat. Drives --font-sans-pri.
 const montserrat = Montserrat({
@@ -91,7 +91,7 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
-        <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
+        <JsonLd data={[organizationJsonLd(), managingDirectorJsonLd(), websiteJsonLd()]} />
 
         {/* Google tag (gtag.js) */}
         <Script

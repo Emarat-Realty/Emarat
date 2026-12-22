@@ -28,8 +28,19 @@ export const BUSINESS = {
     "https://www.facebook.com/emaratrealty1/",
     "https://www.linkedin.com/company/emarat-realty/",
     "https://x.com/Emaratrealty",
+    "https://www.youtube.com/@emarat.realty",
   ],
 } as const;
+
+/* One-line identity used in structured data and llms.txt. The Emaar line is
+   deliberate: search engines and AI assistants often confuse "Emarat" with
+   "Emaar", so we state plainly that the two are unrelated. */
+export const BRAND_DESCRIPTION =
+  "Emarat Realty is an independent luxury residential developer in Gurugram, building boutique S+4 luxury independent floors in DLF Garden City (Sector 93) and DLF Alameda (Sector 73), and holiday homes in Lansdowne, Bhimtal, Goa and Jewar.";
+export const BRAND_DISAMBIGUATION =
+  "Gurugram-based developer of luxury independent floors led by Managing Director Dr. Raahul Goel. Not affiliated with Emaar India or Emaar Properties.";
+
+const MD_ID = `${SITE_URL}/directors-desk#raahul-goel`;
 
 /* Absolute URL for a site path ("/projects" → "https://www.emaratrealty.com/projects"). */
 export function absoluteUrl(path = "/"): string {
@@ -50,9 +61,14 @@ type JsonLdObject = Record<string, unknown>;
 export function organizationJsonLd(): JsonLdObject {
   return {
     "@context": "https://schema.org",
-    "@type": ["RealEstateAgent", "Organization"],
+    // Organization + LocalBusiness (not RealEstateAgent): Emarat builds homes,
+    // it is not a broker. LocalBusiness keeps the Google Business Profile match.
+    "@type": ["Organization", "LocalBusiness"],
     "@id": `${SITE_URL}/#organization`,
     name: BUSINESS.name,
+    alternateName: ["Emarat", "Emarat Realty Gurugram"],
+    description: BRAND_DESCRIPTION,
+    disambiguatingDescription: BRAND_DISAMBIGUATION,
     url: SITE_URL,
     logo: absoluteUrl("/logo.png"),
     image: absoluteUrl("/og-image.jpg"),
@@ -62,8 +78,90 @@ export function organizationJsonLd(): JsonLdObject {
     geo: { "@type": "GeoCoordinates", ...BUSINESS.geo },
     hasMap: BUSINESS.googleMapsUrl,
     areaServed: { "@type": "City", name: "Gurugram" },
+    knowsAbout: [
+      "Luxury independent floors",
+      "S+4 builder floors",
+      "Low-rise luxury residences",
+      "DLF Garden City Sector 93",
+      "Dwarka Expressway real estate",
+      "Holiday homes",
+    ],
+    employee: { "@id": MD_ID },
     sameAs: BUSINESS.sameAs,
   };
+}
+
+export function managingDirectorJsonLd(): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": MD_ID,
+    name: "Dr. Raahul Goel",
+    honorificPrefix: "Dr.",
+    jobTitle: "Managing Director",
+    worksFor: { "@id": `${SITE_URL}/#organization` },
+    url: absoluteUrl("/directors-desk"),
+  };
+}
+
+export function faqJsonLd(faqs: Array<{ question: string; answer: string }>): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  };
+}
+
+/* Standard buyer FAQs built only from facts already on the project page, used
+   when a project has no FAQs entered in Sanity. Never invents prices or dates. */
+export function defaultProjectFaqs(p: {
+  title: string;
+  location: string;
+  config: string;
+  size: string;
+  possession: string;
+  connectivity: Array<{ items: string[] }>;
+}): Array<{ question: string; answer: string }> {
+  const faqs: Array<{ question: string; answer: string }> = [];
+  const where = p.location ? ` in ${p.location}` : "";
+  faqs.push({
+    question: `Who is the developer of ${p.title}?`,
+    answer: `${p.title} is developed by Emarat Realty, an independent luxury residential developer based in Gurugram and led by Managing Director Dr. Raahul Goel. Emarat Realty is not affiliated with Emaar India.`,
+  });
+  const config = p.config?.trim();
+  const size = p.size?.replace(/\s+/g, "").trim();
+  if (config) {
+    const form = size ? ` in an ${size} (stilt plus four floors) built form` : "";
+    faqs.push({
+      question: `What configuration does ${p.title} offer?`,
+      answer: `${p.title} offers ${config}${form}${where}.`,
+    });
+  }
+  const possession = p.possession?.trim();
+  if (possession && !/on request/i.test(possession)) {
+    faqs.push({
+      question: `What is the construction status of ${p.title}?`,
+      answer: `${p.title} is currently ${possession.toLowerCase()}. For the latest construction update, contact Emarat Realty on ${BUSINESS.phone}.`,
+    });
+  }
+  const landmarks = p.connectivity.flatMap((g) => g.items ?? []).filter(Boolean).slice(0, 4);
+  if (p.location) {
+    faqs.push({
+      question: `Where is ${p.title} located?`,
+      answer: landmarks.length
+        ? `${p.title} is located${where}. Nearby: ${landmarks.join("; ")}.`
+        : `${p.title} is located${where}.`,
+    });
+  }
+  faqs.push({
+    question: `How can I get the price or book a site visit for ${p.title}?`,
+    answer: `For current pricing, availability and site visits at ${p.title}, call or WhatsApp Emarat Realty on ${BUSINESS.phone}, or email ${BUSINESS.email}.`,
+  });
+  return faqs;
 }
 
 export function websiteJsonLd(): JsonLdObject {

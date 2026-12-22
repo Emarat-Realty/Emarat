@@ -41,7 +41,8 @@ const PROJECT_FIELDS = /* groq */ `
     category,
     items
   },
-  "highlights": coalesce(highlights, [])
+  "highlights": coalesce(highlights, []),
+  "faqs": faqs[defined(question) && defined(answer)]{question, answer}
 `;
 
 export type SanityProjectListing = {
@@ -205,5 +206,6 @@ function normalize(raw: Record<string, unknown>, fallback: Project | null): Proj
     gallery: pick(raw.gallery as Project["gallery"], f.gallery),
     connectivity: pick(raw.connectivity as Project["connectivity"], f.connectivity),
     highlights: (raw.highlights as string[]) ?? f.highlights,
+    faqs: pick(raw.faqs as Project["faqs"], f.faqs ?? []),
   };
 }
