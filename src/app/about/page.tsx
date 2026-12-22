@@ -84,10 +84,24 @@ export default async function AboutPage() {
   const c = (data as any) ?? {};
   const hero = mergeHero(c?.hero, HERO_FALLBACK);
 
+  // A block whose text is entirely italic is shown as a small note under the paragraph.
+  type IntroBlock = { _type?: string; children?: Array<{ text?: string; marks?: string[] }> };
+  const introBlocks: IntroBlock[] = Array.isArray(c?.intro?.paragraph) ? c.intro.paragraph : [];
+  const isNote = (b: IntroBlock) =>
+    b._type === "block" && !!b.children?.length && b.children.every((s) => s.marks?.includes("em"));
+  const introNote = introBlocks
+    .filter(isNote)
+    .map((b) => (b.children ?? []).map((s) => s.text ?? "").join(""))
+    .join(" ")
+    .trim();
+
   const intro = {
     heading1: pickStr(c?.intro?.heading1, FB.intro.heading1),
     heading2: pickStr(c?.intro?.heading2, FB.intro.heading2),
-    paragraph: pickStr(c?.intro?.paragraph, FB.intro.paragraph),
+    paragraph: pickStr(
+      introBlocks.length ? introBlocks.filter((b) => !isNote(b)) : c?.intro?.paragraph,
+      FB.intro.paragraph
+    ),
     highlights: pickArr<string>(c?.intro?.highlights, FB.intro.highlights),
   };
   const community = {
@@ -140,6 +154,12 @@ export default async function AboutPage() {
               <Reveal as="p" delay={0.2} className="mt-10 max-w-2xl text-base leading-relaxed text-[color:var(--muted)] lg:text-lg">
                 {intro.paragraph}
               </Reveal>
+
+              {introNote && (
+                <Reveal as="p" delay={0.25} className="mt-4 max-w-2xl text-sm italic leading-relaxed text-[color:var(--muted)]">
+                  {introNote}
+                </Reveal>
+              )}
 
               <ol className="mt-16 grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
                 {intro.highlights.map((h, i) => (
