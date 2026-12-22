@@ -36,9 +36,9 @@ export const BUSINESS = {
    deliberate: search engines and AI assistants often confuse "Emarat" with
    "Emaar", so we state plainly that the two are unrelated. */
 export const BRAND_DESCRIPTION =
-  "Emarat Realty is an independent luxury residential developer in Gurugram, building boutique S+4 luxury independent floors in DLF Garden City (Sector 93) and DLF Alameda (Sector 73), and holiday homes in Lansdowne, Bhimtal, Goa and Jewar.";
+  "Emarat Realty is an independent luxury real estate developer headquartered in Gurugram, currently developing in Gurugram and Lansdowne in parallel while creating opportunities at other locations across India. In Gurugram it builds boutique S+4 luxury independent floors in DLF Garden City (Sector 93) and DLF Alameda (Sector 73); in Lansdowne, Uttarakhand, an exclusive hilltop retreat.";
 export const BRAND_DISAMBIGUATION =
-  "Gurugram-based developer of luxury independent floors led by Managing Director Dr. Raahul Goel. Not affiliated with Emaar India or Emaar Properties.";
+  "Luxury real estate developer headquartered in Gurugram, led by Managing Director Dr. Raahul Goel. Not affiliated with Emaar India or Emaar Properties.";
 
 const MD_ID = `${SITE_URL}/directors-desk#raahul-goel`;
 
@@ -77,14 +77,17 @@ export function organizationJsonLd(): JsonLdObject {
     address: { "@type": "PostalAddress", ...BUSINESS.address },
     geo: { "@type": "GeoCoordinates", ...BUSINESS.geo },
     hasMap: BUSINESS.googleMapsUrl,
-    areaServed: { "@type": "City", name: "Gurugram" },
+    areaServed: [
+      { "@type": "City", name: "Gurugram" },
+      { "@type": "Place", name: "Lansdowne, Uttarakhand" },
+    ],
     knowsAbout: [
       "Luxury independent floors",
       "S+4 builder floors",
       "Low-rise luxury residences",
       "DLF Garden City Sector 93",
       "Dwarka Expressway real estate",
-      "Holiday homes",
+      "Hilltop retreat residences",
     ],
     employee: { "@id": MD_ID },
     sameAs: BUSINESS.sameAs,
@@ -131,7 +134,7 @@ export function defaultProjectFaqs(p: {
   const where = p.location ? ` in ${p.location}` : "";
   faqs.push({
     question: `Who is the developer of ${p.title}?`,
-    answer: `${p.title} is developed by Emarat Realty, an independent luxury residential developer based in Gurugram and led by Managing Director Dr. Raahul Goel. Emarat Realty is not affiliated with Emaar India.`,
+    answer: `${p.title} is developed by Emarat Realty, an independent luxury real estate developer headquartered in Gurugram and led by Managing Director Dr. Raahul Goel. Emarat Realty is not affiliated with Emaar India.`,
   });
   const config = p.config?.trim();
   const size = p.size?.replace(/\s+/g, "").trim();
