@@ -146,7 +146,7 @@ export default async function NewsPage() {
               </Reveal>
               <div className="grid grid-cols-12 items-center gap-y-8 lg:gap-12">
                 <div className="col-span-12 lg:col-span-7">
-                  <Reveal className="relative aspect-[16/10] overflow-hidden rounded-md bg-[color:var(--bg)]">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-[color:var(--bg)]">
                     {(featured.coverImage ?? featured.mainImage?.asset?.url) && (
                       <Image
                         src={(featured.coverImage ?? featured.mainImage?.asset?.url)!}
@@ -157,28 +157,25 @@ export default async function NewsPage() {
                         style={{ filter: "sepia(0.14) saturate(0.88) brightness(0.86)" }}
                       />
                     )}
-                  </Reveal>
+                  </div>
                 </div>
                 <div className="col-span-12 lg:col-span-5">
                   <div className="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">
                     <span>{formatDate(featured.publishedAt)}</span>
                   </div>
-                  <SplitReveal
-                    as="h2"
-                    className="mt-5 font-display text-2xl leading-tight lg:text-4xl"
-                  >
+                  <h2 className="mt-5 font-display text-2xl leading-tight lg:text-4xl">
                     {featured.title ?? ""}
-                  </SplitReveal>
+                  </h2>
                   {featured.excerpt && (
-                    <Reveal as="p" delay={0.2} className="mt-6 text-base text-[color:var(--muted)] lg:text-lg">
+                    <p className="mt-6 text-base text-[color:var(--muted)] lg:text-lg">
                       {featured.excerpt}
-                    </Reveal>
+                    </p>
                   )}
-                  <Reveal delay={0.3} className="mt-8">
+                  <div className="mt-8">
                     <CircleButton href={`/blog/${featured.slug?.current ?? "#"}`} variant="outline" size="sm">
                       {readArticleLabel}
                     </CircleButton>
-                  </Reveal>
+                  </div>
                 </div>
               </div>
             </div>
@@ -208,14 +205,11 @@ export default async function NewsPage() {
                 </p>
               </Reveal>
             ) : (
+              /* Cards are deliberately not wrapped in <Reveal>: it hides them until
+                 a scroll animation runs, which left the list looking empty. */
               <ul className="grid grid-cols-1 gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
-                {rest.map((post, i) => (
-                  <Reveal
-                    as="li"
-                    key={post._id}
-                    delay={i * 0.06}
-                    className="group flex flex-col"
-                  >
+                {rest.map((post) => (
+                  <li key={post._id} className="group flex flex-col">
                     <a href={`/blog/${post.slug?.current}`} className="block">
                       <div className="relative mb-5 aspect-[16/9] overflow-hidden rounded-md bg-[color:var(--bg-alt)]">
                         {(post.coverImage ?? post.mainImage?.asset?.url) && (
@@ -241,7 +235,7 @@ export default async function NewsPage() {
                         </p>
                       )}
                     </a>
-                  </Reveal>
+                  </li>
                 ))}
               </ul>
             )}

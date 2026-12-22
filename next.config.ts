@@ -65,6 +65,12 @@ const nextConfig: NextConfig = {
       { source: "/blog/:archive(category|tag|page)/:path*", destination: "/blog", permanent: true },
       { source: "/blog/feed", destination: "/blog", permanent: true },
       { source: "/blog/comments/feed", destination: "/blog", permanent: true },
+      // Common mistyped section URLs.
+      { source: "/blogs", destination: "/blog", permanent: true },
+      { source: "/blogs/:slug", destination: "/blog/:slug", permanent: true },
+      { source: "/blog/index.html", destination: "/blog", permanent: true },
+      { source: "/project", destination: "/projects", permanent: true },
+      { source: "/upcoming-project", destination: "/upcoming-projects", permanent: true },
       // Blog post renamed in Sanity so its URL matches its title.
       {
         source: "/blog/emarat-realty-independent-house-for-sale-in-gurgaon-under-40-lakhs",
