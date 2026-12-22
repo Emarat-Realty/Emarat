@@ -43,15 +43,22 @@ export async function pushLeadToSellDo(
   });
 }
 
-// Creates a lead with a note. Returns false if the API key is missing and
-// throws if Sell.do is unreachable or rejects the lead.
-export async function createSellDoLead(lead: {
+export type SellDoLead = {
   name: string;
   phone: string;
   email?: string;
   note: string;
   campaignSrd?: string;
-}): Promise<boolean> {
+};
+
+// Sell.do refuses a request while it is still saving another one for the same
+// person, e.g. when a customer sends two WhatsApp messages at once.
+export class SellDoBusyError extends Error {}
+
+// Creates a lead with a note. Returns false if the API key is missing and
+// throws if Sell.do is unreachable or rejects the lead (SellDoBusyError if it
+// only needs to be tried again later).
+export async function createSellDoLead(lead: SellDoLead): Promise<boolean> {
   const apiKey = process.env.SELLDO_API_KEY;
   if (!apiKey) {
     console.warn("SELLDO_API_KEY is not set; skipping Sell.do lead push");
@@ -84,11 +91,28 @@ export async function createSellDoLead(lead: {
     // Sell.do always sends `"error": []`; only a non-empty error with no lead id is a failure.
     const hasError = (v: unknown) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
     if (json && !json.sell_do_lead_id && (hasError(json.error) || hasError(json.errors))) {
-      throw new Error(`Sell.do rejected the lead: ${text.slice(0, 300)}`);
+      const message = `Sell.do rejected the lead: ${text.slice(0, 300)}`;
+      throw /currently in progress/i.test(text) ? new SellDoBusyError(message) : new Error(message);
     }
   } catch (err) {
     if (err instanceof SyntaxError) return true; // non-JSON 200 body: treat as accepted
     throw err;
   }
   return true;
+}
+
+// Waits and tries again until the lead is saved; throws the last error if it
+// never is. The random extra wait keeps messages sent together from colliding again.
+export async function retrySellDoLead(lead: SellDoLead, waitsMs = [3000, 6000, 12000]): Promise<void> {
+  let lastError: unknown;
+  for (const wait of waitsMs) {
+    await new Promise((resolve) => setTimeout(resolve, wait * (1 + Math.random() * 0.5)));
+    try {
+      if (await createSellDoLead(lead)) return;
+      lastError = new Error("SELLDO_API_KEY is not set");
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
