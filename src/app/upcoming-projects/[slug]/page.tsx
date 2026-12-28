@@ -136,6 +136,30 @@ export async function generateStaticParams() {
   return UPCOMING_PROJECTS_FALLBACK.map((p) => ({ slug: p.slug }));
 }
 
+// Search titles that say what each project is. Facts come from the page copy.
+const UPCOMING_SEO: Record<string, { title: string; description: string }> = {
+  goa: {
+    title: "Goa Residential Project | Upcoming | Emarat Realty",
+    description:
+      "An upcoming residential project in Goa by Emarat Realty, with contemporary architecture and functional layouts. See the location and register your interest.",
+  },
+  bhimtal: {
+    title: "Wooden Cottages in Bhimtal | Upcoming | Emarat Realty",
+    description:
+      "Upcoming luxury wooden cottages in the hills of Bhimtal, Uttarakhand, with lake and valley views. See the location and register your interest.",
+  },
+  lakefarms: {
+    title: "Lakefarms: Farmland near Jewar | Emarat Realty",
+    description:
+      "Lakefarms is an upcoming luxury farmland retreat near Jewar, Uttar Pradesh, with open skies, lakes and green zones. See the location and register interest.",
+  },
+  lansdowne: {
+    title: "Cottages and Residences in Lansdowne | Emarat Realty",
+    description:
+      "An upcoming hilltop retreat in Lansdowne, Uttarakhand: 70 private residences and cottages across 30 acres of mountain landscape. Register your interest.",
+  },
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -148,8 +172,8 @@ export async function generateMetadata({
   const project = resolveProject(sanityProjects, slug);
   if (!project) return { title: "Project Not Found · Emarat Realty" };
   return buildMetadata(undefined, {
-    title: `${project.title} | Upcoming Project by Emarat Realty`,
-    description: project.tagline ?? `An upcoming Emarat Realty development in ${project.location}.`,
+    title: UPCOMING_SEO[slug]?.title ?? `${project.title} | Upcoming Project by Emarat Realty`,
+    description: UPCOMING_SEO[slug]?.description ?? project.tagline ?? `An upcoming Emarat Realty development in ${project.location}.`,
     path: `/upcoming-projects/${slug}`,
   });
 }

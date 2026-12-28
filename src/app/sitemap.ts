@@ -5,8 +5,10 @@ import { projectPath } from "@/lib/projectUrls";
 
 const BASE = "https://www.emaratrealty.com";
 
-// Refresh hourly so Sanity edits and new pages appear without a redeploy.
-export const revalidate = 3600;
+// Built on request: the hourly-revalidated copy stayed frozen at the last
+// deploy, so Sanity edits and new pages never reached Google.
+export const dynamic = "force-dynamic";
+const FRESH = { cache: "no-store" } as const;
 
 /* Static fallback — mirrors the hardcoded pages under /upcoming-projects/[slug]. */
 const UPCOMING_FALLBACK = ["bhimtal", "goa", "lakefarms", "lansdowne"];
@@ -32,13 +34,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let upcoming: Array<string | null> = [];
   let posts: Entry[] = [];
   let landingPages: Entry[] = [];
+  let newsCount = 0;
   try {
-    [sanityProjects, upcoming, posts, landingPages] = await Promise.all([
-      client.fetch(`*[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`),
-      client.fetch(`*[_type == "upcomingProjectsPage"][0].projects[].slug`),
-      client.fetch(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`),
+    [sanityProjects, upcoming, posts, landingPages, newsCount] = await Promise.all([
+      client.fetch(`*[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`, {}, FRESH),
+      client.fetch(`*[_type == "upcomingProjectsPage"][0].projects[].slug`, {}, FRESH),
+      client.fetch(`*[_type == "post" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`, {}, FRESH),
       // SEO landing pages served by src/app/[slug]
-      client.fetch(`*[_type == "seoLandingPage" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`),
+      client.fetch(`*[_type == "seoLandingPage" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`, {}, FRESH),
+      // An empty News page stays out until there is an article to show.
+      client.fetch(`count(*[_type == "newsArticle"])`, {}, FRESH),
     ]);
   } catch {
     /* Sanity unreachable — fall back to the static route lists below. */
@@ -53,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map((s) => `/upcoming-projects/${s}`);
 
   return [
-    ...STATIC_ROUTES.map(({ path, priority }) => ({
+    ...STATIC_ROUTES.filter((r) => r.path !== "/news" || newsCount > 0).map(({ path, priority }) => ({
       url: `${BASE}${path}`,
       priority,
     })),
