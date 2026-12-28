@@ -23,6 +23,9 @@ interface StickyRevealData {
   slides?: SanitySlide[];
 }
 
+// Scroll distance, in px, that each line of text gets while the section sticks.
+const SCROLL_PER_SLIDE = 300;
+
 const DEFAULT_HEADING = "A Home Built the Way You Always Imagined";
 const DEFAULT_SLIDES: SanitySlide[] = [
   {
@@ -66,10 +69,8 @@ export default function StickyRevealSection({ data }: { data?: StickyRevealData 
           scrollTrigger: {
             trigger: wrap,
             start: "top top",
-            end: () => `+=${allSlides.length * 300}vh`,
+            end: "bottom bottom",
             scrub: 1,
-            pin: true,
-            anticipatePin: 1,
           },
         });
 
@@ -99,15 +100,20 @@ export default function StickyRevealSection({ data }: { data?: StickyRevealData 
   ];
 
   return (
+    // The track's height is in the server HTML and the panel sticks with CSS, so
+    // the page doesn't jump the way it did when ScrollTrigger pinned it.
+    <div ref={wrapRef} id="sticky-reveal-track" className="relative">
     <div
-      ref={wrapRef}
       id="sticky-reveal-bg"
-      className="relative flex min-h-screen items-center overflow-hidden bg-cover bg-center"
+      className="sticky top-0 flex h-screen items-center overflow-hidden bg-cover bg-center"
     >
       {/* Sized-per-breakpoint background via Sanity CDN transforms; fixed
           attachment only on desktop — it forces whole-layer repaints on
           phones and iOS Safari mishandles it. */}
       <style>{`
+        @media (prefers-reduced-motion: no-preference) {
+          #sticky-reveal-track { height: calc(100vh + ${allItems.length * SCROLL_PER_SLIDE}px); }
+        }
         #sticky-reveal-bg { background-image: url("https://cdn.sanity.io/images/k6lgt7ii/production/ffe414a23af6679e70aa2300d9f90b77fc941832-2200x1100.jpg?w=1080&fm=webp&q=75"); }
         @media (min-width: 1024px) and (pointer: fine) {
           #sticky-reveal-bg {
@@ -142,6 +148,7 @@ export default function StickyRevealSection({ data }: { data?: StickyRevealData 
           </div>
         ))}
       </div>
+    </div>
     </div>
   );
 }

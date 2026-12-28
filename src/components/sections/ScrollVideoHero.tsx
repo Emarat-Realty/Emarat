@@ -17,7 +17,9 @@ import { ensureGsap, scheduleScrollRefresh } from "@/lib/gsap";
      rewinds the footage. Same GSAP ScrollTrigger pin, same text timing.
 
    Both modes:
-     • Section is pinned for TRACK_VH scroll distance.
+     • The section is a TRACK_VH-tall track and the hero sticks inside it with
+       CSS. The height is in the server HTML, so nothing moves when GSAP loads
+       (a ScrollTrigger pin added its spacer late and shifted the whole page).
      • Three text blocks fade in/out at the same progress points.
      • Respects prefers-reduced-motion (falls back to static first image/frame).
 ---------------------------------------------------------------------------- */
@@ -105,7 +107,6 @@ export default function ScrollVideoHero({
   const poster = posterSrc ?? "/videos/home2-poster.webp";
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pinRef     = useRef<HTMLDivElement | null>(null);
   const videoRef   = useRef<HTMLVideoElement | null>(null);
   const cueRef     = useRef<HTMLDivElement | null>(null);
   const blockRefs  = useRef<(HTMLDivElement | null)[]>([]);
@@ -114,7 +115,6 @@ export default function ScrollVideoHero({
   // isDesktopRef is read inside the GSAP effect without needing it as a dep.
   const isDesktopRef = useRef(false);
 
-  const [videoFailed, setVideoFailed] = useState(false);
   const [enableScrub, setEnableScrub] = useState(false);
   const [isDesktop,   setIsDesktop]   = useState(false); // for conditional render
 
@@ -123,14 +123,14 @@ export default function ScrollVideoHero({
     const desktop   = window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches;
     isDesktopRef.current = desktop;
     setIsDesktop(desktop);
-    setEnableScrub(!reduced && !videoFailed);
-  }, [videoFailed]);
+    setEnableScrub(!reduced);
+  }, []);
 
   useEffect(() => {
     if (!enableScrub) return;
 
-    const pin = pinRef.current;
-    if (!pin) return;
+    const track = sectionRef.current;
+    if (!track) return;
 
     let ctx: { revert(): void } | undefined;
     let cancelled = false;
@@ -142,15 +142,11 @@ export default function ScrollVideoHero({
       ctx = gsap.context(() => {
         const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: pin,
+            trigger: track,
             start: "top top",
-            end: `+=${TRACK_VH - 100}%`,
-            pin,
-            pinSpacing: true,
+            end: "bottom bottom",
             scrub: SCRUB,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
-            refreshPriority: 2,
           },
         });
 
@@ -240,7 +236,7 @@ export default function ScrollVideoHero({
 
   return (
     <section id="top" ref={sectionRef} className="relative">
-      <div ref={pinRef} id="hero-pin" className="relative isolate h-[100svh] w-full overflow-hidden">
+      <div id="hero-pin" className="sticky top-0 isolate h-[100svh] w-full overflow-hidden">
 
         {/* First-paint fix: the server always renders the mobile stack (it
             can't know the viewport), so desktop briefly flashed a mobile image
@@ -250,6 +246,9 @@ export default function ScrollVideoHero({
             query is never downloaded, so mobile doesn't fetch the poster and
             the video reuses it from cache. */}
         <style>{`
+          @media (prefers-reduced-motion: no-preference) {
+            #top { height: calc(100svh + ${TRACK_VH - 100}vh); }
+          }
           @media (min-width: 1024px) and (pointer: fine) {
             #hero-pin {
               background-image: url("${poster}");
@@ -295,7 +294,6 @@ export default function ScrollVideoHero({
             disablePictureInPicture
             disableRemotePlayback
             aria-hidden="true"
-            onError={() => setVideoFailed(true)}
           >
             {enableScrub && <source src={videoSrc ?? "/videos/home2-scrub.mp4"} type="video/mp4" />}
           </video>

@@ -41,12 +41,18 @@ function formatDate(d?: string) {
   });
 }
 
-export const metadata: Metadata = {
-  title: "News & Press | Emarat Realty",
-  alternates: { canonical: "/news" },
-  description:
-    "Press coverage, announcements and industry updates from Emarat Realty.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { data } = await sanityFetch({ query: NEWS_ARTICLES_QUERY, tags: ["newsArticle"] });
+  const isEmpty = !(data as NewsArticle[] | null)?.length;
+  return {
+    title: "News & Press | Emarat Realty",
+    alternates: { canonical: "/news" },
+    description:
+      "Press coverage, announcements and industry updates from Emarat Realty.",
+    // Keep the placeholder out of Google; this lifts itself with the first article.
+    ...(isEmpty && { robots: { index: false, follow: true } }),
+  };
+}
 
 export default async function MediaPage() {
   const { data: articlesRaw } = await sanityFetch({

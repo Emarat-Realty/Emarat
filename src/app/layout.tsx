@@ -38,6 +38,8 @@ const bizantheum = localFont({
   src: [{ path: "../fonts/Bizantheum.otf", weight: "400", style: "normal" }],
   variable: "--font-script",
   display: "swap",
+  // Only used below the fold, so it must not compete with the first paint.
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -93,10 +95,11 @@ export default async function RootLayout({
         <link rel="dns-prefetch" href="https://cdn.sanity.io" />
         <JsonLd data={[organizationJsonLd(), managingDirectorJsonLd(), websiteJsonLd()]} />
 
-        {/* Google tag (gtag.js) */}
+        {/* Google tag (gtag.js). The files load once the page is idle so they
+            don't slow phones down; the inline queue below keeps every event. */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-VV3WZVPXWX"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script id="ga4-init" strategy="afterInteractive">
           {`
@@ -108,7 +111,7 @@ export default async function RootLayout({
         </Script>
 
         {/* Google Tag Manager */}
-        <Script id="gtm-init" strategy="afterInteractive">
+        <Script id="gtm-init" strategy="lazyOnload">
           {`
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],

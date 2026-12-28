@@ -28,13 +28,13 @@ interface Props {
  * A horizontal band of images that drifts right-to-left as the section passes
  * through the viewport on normal vertical scroll — NOT pinned, so the page keeps
  * scrolling naturally while the imagery glides. A cursive title (Bizantheum) and
- * a circular "Learn More" button sit fixed in the centre. Mirrors the reference
+ * a circular "View Our Homes" button sit fixed in the centre. Mirrors the reference
  * design's signature elegant-design band.
  */
 export default function ElegantDesignV2({ images: rawImages, labels }: Props) {
   const images = rawImages?.length ? rawImages : DEFAULT_IMAGES;
   const title = labels?.title?.trim() || "Elegant Design";
-  const buttonLabel = labels?.buttonLabel?.trim() || "Learn More";
+  const buttonLabel = labels?.buttonLabel?.trim() || "View Our Homes";
   const buttonHref = labels?.buttonHref?.trim() || "/projects";
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);

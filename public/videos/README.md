@@ -18,17 +18,16 @@ frames**, so any seek decodes ≤6 frames — smooth in both directions.
 ## Re-create `home2-scrub.mp4` (e.g. after swapping the source)
 
 ```bash
-# Video — native resolution, all keyframes (buttery scrub), CRF 18 (high quality):
+# Video — 1080p, a keyframe every 5 frames (smooth scrub, small file), CRF 23:
 ffmpeg -y -i "source.mp4" -an -c:v libx264 -profile:v high -pix_fmt yuv420p \
-  -g 1 -keyint_min 1 -sc_threshold 0 \
-  -crf 18 -preset slow -movflags +faststart home2-scrub.mp4
+  -vf "scale=1920:1080:flags=lanczos" -g 5 -keyint_min 5 -sc_threshold 0 -bf 0 \
+  -crf 23 -preset slow -movflags +faststart home2-scrub.mp4
 
 # Poster — first frame as webp (matches source resolution):
 ffmpeg -y -i "source.mp4" -frames:v 1 -c:v libwebp -quality 85 home2-poster.webp
 ```
 
-Current asset is 3840×2160, 73 MB (all-keyframe at native 4K). To reduce page-load
-weight at the cost of minor sharpness, add `-vf "scale=1920:1080:flags=lanczos"`.
+Current asset is 1920×1080, 12 MB (it was 31 MB with every frame a keyframe).
 To point the hero at a different file, edit the `<source>` in `ScrollVideoHero.tsx`.
 
 ## Tuning (in ScrollVideoHero.tsx)
